@@ -1,0 +1,29 @@
+So rate limiter is s mechanism to limit/avoid the server been overloaded by a single users multiple redundant requests. It helps to avoid hacking attacks like DOS and DDOS.
+SO rate limiting can be based on userId or IPID and what should be the threshold window, like maybe per second or per minute or per hour based on use-cases. For e.g.: Leetcode platform supports rate-limiting, when u try to run the code within 1 secind, it pops up warning like "To frequent submission of code".
+
+So lets first discuss the functional requirements:
+1. per user / per IP address - i suggest per userId
+2. per min/sec/hour - 5 request in 10 second for a user.
+3. which algo to use - fixed window, sliding window, token bucket algo - i would prefer token bucket as it is industry standard and it is memory efficient as well.
+
+Non functional requirements:
+1. low latency
+2. High availablility
+3. Thread safety for concurrent attacks/requests.
+
+Since we are moving ahead with token bucket, lets decide the bucket size - lets say 5 tokens per bucket and in every 10 seconds a new token will be filled in bucket
+
+Now lets jump to classses that will be needed and design patterns that should be used:
+Classes -
+1. TokenBucket - size, tokens, ratePerSecond, lastRefilledTimestamp
+2. RateLimiter - RateLimiterStrategy, boolean isAllowed()
+3. RateLimiterStrategy interface - boolean isAllowed()
+4. TokenBucketStrategy (implements RateLimiterStrategy) - Map<userId, TokenBucket>, @Overriden boolean isAllowed(), void refillTokenBucket()...
+
+
+
+
+
+Extension:
+1. subscription based rate-limiter (if u have subscription, u get more requests hit)
+2. support multiple alogs like add sliding window, fixed window, etc...
